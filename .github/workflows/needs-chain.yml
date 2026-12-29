@@ -1,0 +1,32 @@
+name: needs-chain
+on:
+  pull_request:
+    types: [opened, synchronize, labeled]
+concurrency:
+  group: needs-chain-${{ github.ref }}
+  cancel-in-progress: true
+permissions: {}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: sleep 20
+  compare:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: sleep 5
+  report:
+    needs: compare
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: sleep 5
+  last:
+    needs: report
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: sleep 10

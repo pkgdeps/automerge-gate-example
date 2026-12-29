@@ -1,0 +1,42 @@
+name: gate-private
+on:
+  pull_request:
+    types: [auto_merge_enabled, labeled]
+concurrency:
+  group: gate-private-${{ github.ref }}
+  cancel-in-progress: true
+permissions: {}
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo setup
+  gate:
+    needs: setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      statuses: write
+      checks: read
+      pull-requests: read
+      actions: read
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: pkgdeps/automerge-gate@718aee2aeef2d7117418c945941b877db9f012e3
+        env:
+          NODE_OPTIONS: --require ${{ github.workspace }}/probe/count-requests.cjs
+        with:
+          gate-mode: 'private'
+          context: 'probe/gate-private'
+          poll-interval-seconds: '2'
+          ignore-checks: '[{"app":"vercel"},{"workflow":"gate-fix.yml"},{"workflow":"gate-old.yml"}]'
+  after-gate:
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo after-gate
