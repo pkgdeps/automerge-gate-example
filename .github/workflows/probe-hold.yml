@@ -1,0 +1,21 @@
+# Probe only: keeps a check pending so the stack cannot merge while events are observed.
+name: probe-hold
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  hold:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Hold
+        run: sleep 2400
